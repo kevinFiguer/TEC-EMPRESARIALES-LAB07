@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Eventos - Django ORM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <h1 class="mb-3">Sistema de Gestión de Eventos</h1>
+    <div class="mb-4">
+        <a href="{% url 'crear_usuario' %}" class="btn btn-secondary">+ Nuevo Usuario</a>
+        <a href="{% url 'crear_evento' %}" class="btn btn-primary">+ Crear Evento</a>
+        <a href="{% url 'registrar_en_evento' %}" class="btn btn-success">+ Inscribir Usuario a Evento</a>
+    </div>
+
+    <!-- Listado de Eventos (CRUD) -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">Eventos Programados</div>
+        <div class="card-body">
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Fecha</th>
+                        <th>Lugar</th>
+                        <th>Organizador</th>
+                        <th>Inscritos</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for ev in eventos_con_conteo %}
+                    <tr>
+                        <td>{{ ev.titulo }}</td>
+                        <td>{{ ev.fecha }}</td>
+                        <td>{{ ev.lugar }}</td>
+                        <td>{{ ev.organizador.nombre }}</td>
+                        <td><span class="badge bg-info text-dark">{{ ev.total_inscritos }} usuarios</span></td>
+                        <td>
+                            <a href="{% url 'detalle_evento' ev.pk %}" class="btn btn-sm btn-info">Ver / Registros</a>
+                            <a href="{% url 'editar_evento' ev.pk %}" class="btn btn-sm btn-warning">Editar</a>
+                            <a href="{% url 'eliminar_evento' ev.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar evento?')">Eliminar</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center">No hay eventos registrados aún.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Panel de Consultas Avanzadas ORM -->
+    <h3 class="mb-3">Consultas Avanzadas (Django ORM)</h3>
+    <div class="row g-3">
+        <!-- Consulta 2: Eventos este mes -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">Eventos de este mes: {{ total_eventos_mes }}</div>
+                <ul class="list-group list-group-flush">
+                    {% for em in eventos_este_mes %}
+                        <li class="list-group-item">{{ em.titulo }} ({{ em.fecha }})</li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">Sin eventos este mes</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Consulta 3: Usuarios más activos -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">Usuarios más activos</div>
+                <ul class="list-group list-group-flush">
+                    {% for u in usuarios_mas_activos %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ u.nombre }}</span>
+                            <span class="badge bg-success">{{ u.num_participaciones }} eventos</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">Sin usuarios registrados</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Consulta 4: Eventos organizados por un usuario -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning">Eventos por Organizador</div>
+                <div class="card-body">
+                    <form method="get" class="mb-2">
+                        <select name="organizador_id" class="form-select mb-2" onchange="this.form.submit()">
+                            <option value="">-- Selecciona un usuario --</option>
+                            {% for u in usuarios %}
+                                <option value="{{ u.pk }}" {% if organizador_seleccionado.pk == u.pk %}selected{% endif %}>{{ u.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    {% if organizador_seleccionado %}
+                        <p class="mb-0"><strong>{{ organizador_seleccionado.nombre }}</strong> ha organizado <strong>{{ cantidad_organizados }}</strong> evento(s).</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

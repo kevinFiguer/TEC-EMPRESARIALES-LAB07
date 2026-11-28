@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ evento.titulo }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <a href="{% url 'inicio' %}" class="btn btn-secondary mb-3">&larr; Volver al inicio</a>
+    <div class="card mb-4">
+        <div class="card-header bg-info text-dark">
+            <h3>{{ evento.titulo }}</h3>
+        </div>
+        <div class="card-body">
+            <p><strong>Descripción:</strong> {{ evento.descripcion }}</p>
+            <p><strong>Fecha:</strong> {{ evento.fecha }} | <strong>Lugar:</strong> {{ evento.lugar }}</p>
+            <p><strong>Organizador:</strong> {{ evento.organizador.nombre }} ({{ evento.organizador.email }})</p>
+            <p><strong>Total de usuarios registrados en este evento:</strong> <span class="badge bg-primary">{{ total_registrados }}</span></p>
+        </div>
+    </div>
+
+    <h4>Usuarios Inscritos en este Evento</h4>
+    <table class="table table-bordered bg-white">
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Email</th>
+                <th>Fecha de Registro</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for reg in registros %}
+            <tr>
+                <td>{{ reg.usuario.nombre }}</td>
+                <td>{{ reg.usuario.email }}</td>
+                <td>{{ reg.fecha_registro }}</td>
+                <td>{{ reg.estado }}</td>
+                <td>
+                    <a href="{% url 'editar_registro' reg.pk %}" class="btn btn-sm btn-warning">Editar</a>
+                    <a href="{% url 'eliminar_registro' reg.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('¿Cancelar inscripción?')">Eliminar</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-center">Aún no hay usuarios inscritos en este evento.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
